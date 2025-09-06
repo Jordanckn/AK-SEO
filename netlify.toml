@@ -35,13 +35,26 @@
   for = "*.jpg"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
-    
+
 [[headers]]
   for = "*.png"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
-    
+
 [[headers]]
   for = "*.webp"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# Redirects to canonical language paths
+[[redirects]]
+  from = "/en/en/*"
+  to = "/en/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/fr/fr/*"
+  to = "/fr/:splat"
+  status = 301
+  force = true
