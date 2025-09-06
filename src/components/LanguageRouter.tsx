@@ -15,9 +15,27 @@ export default function LanguageRouter({ children }: LanguageRouterProps) {
   useEffect(() => {
     const supportedLanguages = ['fr', 'en'];
     const currentLang = lang || 'fr';
+    const segments = location.pathname.split('/').filter(Boolean);
+
+    if (
+      segments.length > 1 &&
+      segments[0] === segments[1] &&
+      supportedLanguages.includes(segments[0])
+    ) {
+      navigate(
+        '/' + segments[0] + '/' + segments.slice(2).join('/') + location.search,
+        { replace: true }
+      );
+      return;
+    }
+
+    if (!location.pathname.endsWith('/')) {
+      navigate(location.pathname + '/' + location.search, { replace: true });
+      return;
+    }
 
     if (!supportedLanguages.includes(currentLang)) {
-      navigate('/fr' + location.pathname, { replace: true });
+      navigate('/fr' + location.pathname + location.search, { replace: true });
       return;
     }
 
@@ -25,7 +43,7 @@ export default function LanguageRouter({ children }: LanguageRouterProps) {
       i18n.changeLanguage(currentLang);
       localStorage.setItem('language', currentLang);
     }
-  }, [lang, i18n, navigate, location.pathname]);
+  }, [lang, i18n, navigate, location.pathname, location.search]);
 
   return <>{children}</>;
 }

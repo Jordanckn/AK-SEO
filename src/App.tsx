@@ -141,7 +141,7 @@ function App() {
                 <Suspense fallback={<LoadingSpinner />}>
                   <Routes>
                 {/* Redirect root to default language */}
-                <Route path="/" element={<Navigate to="/fr" replace />} />
+                <Route path="/" element={<Navigate to="/fr/" replace />} />
                 
                 {/* Language-prefixed routes */}
                 <Route path="/:lang" element={
