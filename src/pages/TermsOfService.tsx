@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import LangLink from '../components/LangLink';
 import { ArrowLeft, FileText } from 'lucide-react';
 import SEOHead from '../components/SEOHead';
 import { siteConfig } from '../config/siteConfig';
@@ -213,7 +214,7 @@ export default function TermsOfService() {
                 
                 <h3 className="text-xl font-bold text-gray-900 mb-4">9.1 Protection des données</h3>
                 <p className="text-gray-600 mb-6">
-                  La collecte et le traitement de vos données personnelles sont régis par notre <Link to="/politique-de-confidentialite" className="text-blue-600 hover:text-blue-800">Politique de Confidentialité</Link>, que nous vous invitons à consulter.
+                  La collecte et le traitement de vos données personnelles sont régis par notre <LangLink to="/politique-de-confidentialite" className="text-blue-600 hover:text-blue-800">Politique de Confidentialité</LangLink>, que nous vous invitons à consulter.
                 </p>
 
                 <h3 className="text-xl font-bold text-gray-900 mb-4">9.2 Confidentialité des contenus</h3>
