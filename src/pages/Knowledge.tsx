@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import LangLink from '../components/LangLink';
 import { BookOpen, LineChart, Rows as Browser, Lock, Tag } from 'lucide-react';
 import FAQ from '../components/FAQ';
 import { supabase } from '../lib/supabaseClient';
@@ -67,7 +68,7 @@ export default function Knowledge() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
-            <Link
+            <LangLink
               to="/marche-cryptomonnaies-temps-reel"
               className="group bg-white rounded-2xl p-8 shadow-sm border border-gray-100 
                 transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
@@ -92,7 +93,7 @@ export default function Knowledge() {
                 <li>• Graphiques d'évolution</li>
                 <li>• Capitalisation du marché</li>
               </ul>
-            </Link>
+            </LangLink>
 
             <div className="group bg-white rounded-2xl p-8 shadow-sm border border-gray-100 
               transition-all duration-300 hover:shadow-xl hover:-translate-y-1 relative">
@@ -117,7 +118,7 @@ export default function Knowledge() {
                 <li>• Analyses techniques et fondamentales</li>
               </ul>
               
-              <Link
+              <LangLink
                 to="/formation/comprendre-la-crypto"
                 className="inline-flex items-center mt-4 text-purple-600 hover:text-purple-800 transition-colors"
               >
@@ -125,10 +126,10 @@ export default function Knowledge() {
                 <svg className="ml-1 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>
-              </Link>
+              </LangLink>
             </div>
 
-            <Link
+            <LangLink
               to="/articles"
               className="group bg-white rounded-2xl p-8 shadow-sm border border-gray-100 
                 transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
@@ -153,9 +154,9 @@ export default function Knowledge() {
                 <li>• Actualités crypto</li>
                 <li>• Conseils d'experts</li>
               </ul>
-            </Link>
+            </LangLink>
 
-            <Link
+            <LangLink
               to="/dictionnaire-crypto"
               className="group bg-white rounded-2xl p-8 shadow-sm border border-gray-100 
                 transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
@@ -180,7 +181,7 @@ export default function Knowledge() {
                 <li>• Concepts fondamentaux</li>
                 <li>• Catégories thématiques</li>
               </ul>
-            </Link>
+            </LangLink>
           </div>
         </div>
         <FAQ items={faqItems} />
