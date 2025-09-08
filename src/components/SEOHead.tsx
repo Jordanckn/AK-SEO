@@ -39,15 +39,45 @@ export default function SEOHead({
   };
   
   const currentLang = getCurrentLang();
-  const cleanPath = currentPath.replace(/^\/(fr|en)/, '') || '/';
+  const cleanPathRaw = currentPath.replace(/^\/(fr|en)/, '') || '/';
+  const needsSlash = cleanPathRaw !== '/' && !cleanPathRaw.endsWith('/');
+  const cleanPath = needsSlash ? `${cleanPathRaw}/` : cleanPathRaw;
   const baseUrl = 'https://alyah-knowledge.com';
 
   const rawTitle = title || pageConfig?.title || 'Alyah Knowledge';
   const metaTitle = rawTitle.slice(0, 60);
   const metaDescription = (description || pageConfig?.description ||
     'Apprenez la blockchain, les cryptos et le trading grâce à des ressources claires et fiables.').slice(0, 160);
-  const fullCanonicalUrl = canonicalUrl || pageConfig?.canonical || `https://alyah-knowledge.com${currentPath}`;
-  const isNoIndex = noIndex ?? pageConfig?.noindex ?? false;
+  
+  // Normalize canonical to be absolute, language-scopée et avec trailing slash (sauf racines /fr et /en)
+  const normalizeCanonical = (): string => {
+    const pathIsLangRoot = /^\/(fr|en)$/.test(currentPath);
+    const withTrailing = pathIsLangRoot ? currentPath : (currentPath.endsWith('/') ? currentPath : `${currentPath}/`);
+    if (canonicalUrl) {
+      try {
+        const u = new URL(canonicalUrl);
+        const p = u.pathname;
+        const hasLang = /^\/(fr|en)\b/.test(p);
+        const finalPath = hasLang ? p : `/${currentLang}${p.startsWith('/') ? '' : '/'}${p}`;
+        const normalized = pathIsLangRoot ? finalPath.replace(/\/$/, '') : (finalPath.endsWith('/') ? finalPath : `${finalPath}/`);
+        return `${u.protocol}//${u.host}${normalized}`;
+      } catch {
+        // If canonicalUrl is not absolute, fallback to derived
+        return `${baseUrl}${withTrailing}`;
+      }
+    }
+    return `${baseUrl}${withTrailing}`;
+  };
+
+  const fullCanonicalUrl = normalizeCanonical();
+
+  // Auto noindex for pages non-indexables
+  const defaultNoIndex = (/\/search(\/|$)/.test(currentPath)
+    || /\/404(\/|$)/.test(currentPath)
+    || /\/create-account(\/|$)/.test(currentPath)
+    || /\/reset-password(\/|$)/.test(currentPath)
+    || /\/auth\/callback(\/|$)/.test(currentPath));
+  const isNoIndex = noIndex ?? pageConfig?.noindex ?? defaultNoIndex;
   
   return (
     <Helmet>
@@ -130,7 +160,7 @@ export default function SEOHead({
       {/* Hreflang tags for multilingual SEO */}
       <link rel="alternate" hrefLang="fr" href={`${baseUrl}/fr${cleanPath}`} />
       <link rel="alternate" hrefLang="en" href={`${baseUrl}/en${cleanPath}`} />
-      <link rel="alternate" hrefLang="x-default" href={`${baseUrl}/fr${cleanPath}`} />
+      <link rel="alternate" hrefLang="x-default" href={`${baseUrl}/`} />
       
       {/* Preconnect to external domains for faster loading */}
       <link rel="preconnect" href="https://images.unsplash.com" />
