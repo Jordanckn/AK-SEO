@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import LangLink from '../components/LangLink';
 import { Search, Heart, Calendar, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
+import { retryWithTimeout } from '../lib/retry';
 import type { Article } from '../types/article';
 import SEOHead from '../components/SEOHead';
 import { Helmet } from 'react-helmet-async';
@@ -32,6 +34,7 @@ export default function Articles() {
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -43,24 +46,23 @@ export default function Articles() {
       setLoading(true);
       setError(null);
 
-      let query = supabase
+      let base = () => supabase
         .from('articles')
         .select('*', { count: 'exact' })
         .order('created_at', { ascending: false });
 
       if (searchQuery) {
         if (currentLang === 'en') {
-          query = query.or(`title.ilike.%${searchQuery}%,content.ilike.%${searchQuery}%,title_en.ilike.%${searchQuery}%,content_en.ilike.%${searchQuery}%`);
+          const prev = base; base = () => prev().or(`title.ilike.%${searchQuery}%,content.ilike.%${searchQuery}%,title_en.ilike.%${searchQuery}%,content_en.ilike.%${searchQuery}%`);
         } else {
-          query = query.or(`title.ilike.%${searchQuery}%,content.ilike.%${searchQuery}%`);
+          const prev = base; base = () => prev().or(`title.ilike.%${searchQuery}%,content.ilike.%${searchQuery}%`);
         }
       }
 
       const start = (currentPage - 1) * ITEMS_PER_PAGE;
       const end = start + ITEMS_PER_PAGE - 1;
-      query = query.range(start, end);
-
-      const { data: articles, error: fetchError, count } = await query;
+      const exec = () => base().range(start, end);
+      const { data: articles, error: fetchError, count } = await retryWithTimeout(exec, { retries: 2, baseDelayMs: 500, timeoutMs: 8000 });
 
       if (fetchError) {
         throw fetchError;
@@ -68,7 +70,8 @@ export default function Articles() {
 
       if (articles) {
         setArticles(articles);
-        if (count) {
+        if (typeof count === 'number') {
+          setTotalCount(count);
           setTotalPages(Math.ceil(count / ITEMS_PER_PAGE));
         }
       }
@@ -114,9 +117,11 @@ export default function Articles() {
     );
   }
 
+  const isPoorList = totalCount < 3 || articles.length === 0;
+
   return (
     <>
-      <SEOHead />
+      <SEOHead noIndex={isPoorList} />
       
       <Helmet>
         {/* Schema pour la liste d'articles */}
@@ -151,18 +156,11 @@ export default function Articles() {
           })}
         </script>
         
-        {/* Meta tags additionnels pour le SEO */}
-        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-        <meta name="googlebot" content="index, follow" />
+        {/* Meta additionnelles conservées volontairement succinctes; robots/hreflang gérés par SEOHead */}
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Alyah Knowledge" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@AlyahKnowledge" />
-        
-        {/* Hreflang pour le français */}
-        <link rel="alternate" hrefLang="fr" href="https://alyah-knowledge.com/fr/articles" />
-        <link rel="alternate" hrefLang="en" href="https://alyah-knowledge.com/en/articles" />
-        <link rel="alternate" hrefLang="x-default" href="https://alyah-knowledge.com/fr/articles" />
         
         {/* Preload critical resources */}
         <link rel="preload" as="image" href="https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&q=80" />
@@ -186,6 +184,30 @@ export default function Articles() {
                 : 'Découvrez nos derniers articles sur les cryptomonnaies, la blockchain et les tendances du marché'}
             </p>
           </div>
+
+          {isPoorList && (
+            <div className="bg-yellow-50 border border-yellow-100 text-yellow-800 rounded-xl p-5 mb-10">
+              <h2 className="text-lg font-semibold mb-2">
+                {currentLang === 'en' ? 'We are enriching our articles' : 'Nous enrichissons nos articles'}
+              </h2>
+              <p className="mb-4">
+                {currentLang === 'en'
+                  ? 'Meanwhile, explore our key resources:'
+                  : 'En attendant, explorez nos ressources clés :'}
+              </p>
+              <ul className="list-disc pl-5 space-y-1">
+                <li>
+                  <LangLink className="text-blue-600 hover:text-blue-800" to="/comprendre-les-cryptomonnaies">{currentLang === 'en' ? 'Training hub' : 'Hub formation'}</LangLink>
+                </li>
+                <li>
+                  <LangLink className="text-blue-600 hover:text-blue-800" to="/dictionnaire-crypto">{currentLang === 'en' ? 'Crypto dictionary' : 'Dictionnaire crypto'}</LangLink>
+                </li>
+                <li>
+                  <LangLink className="text-blue-600 hover:text-blue-800" to="/marche-cryptomonnaies-temps-reel">{currentLang === 'en' ? 'Real-time market' : 'Marché en temps réel'}</LangLink>
+                </li>
+              </ul>
+            </div>
+          )}
 
           <div className="mb-12">
             <div className="relative max-w-xl mx-auto">
