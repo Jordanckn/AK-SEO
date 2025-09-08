@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Shield, Lock, Wallet, AlertTriangle } from 'lucide-react';
+import LangLink from '../components/LangLink';
 import SEOHead from '../components/SEOHead';
 
 export default function CreateAccount() {
@@ -14,14 +15,14 @@ export default function CreateAccount() {
       />
       <div className="min-h-screen pt-28 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
-        <Link
+        <LangLink
           to="/signaux-trading"
           className="inline-flex items-center text-gray-600 hover:text-blue-600 
             transition-colors duration-200 mb-8"
         >
           <ArrowLeft className="h-5 w-5 mr-2" />
           Retour aux signaux trading
-        </Link>
+        </LangLink>
 
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="p-8">
@@ -94,7 +95,7 @@ export default function CreateAccount() {
                   Notre équipe est là pour vous accompagner à chaque étape de votre parcours. 
                   N'hésitez pas à nous contacter pour toute question ou conseil personnalisé.
                 </p>
-                <Link
+                <LangLink
                   to="/support"
                   className="inline-flex items-center px-6 py-3 rounded-xl text-white 
                     bg-gradient-to-r from-blue-600 to-purple-600 font-medium
@@ -102,7 +103,7 @@ export default function CreateAccount() {
                     transform hover:-translate-y-1"
                 >
                   Contacter notre support
-                </Link>
+                </LangLink>
               </div>
             </div>
           </div>
