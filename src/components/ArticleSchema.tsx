@@ -20,6 +20,8 @@ export default function ArticleSchema({
   authorName
 }: ArticleSchemaProps) {
   const { organization, socialLinks, seo } = siteConfig;
+  const pathLang = typeof window !== 'undefined' && window.location.pathname.match(/^\/(fr|en)/)?.[1];
+  const inLang = pathLang === 'en' ? 'en-US' : 'fr-FR';
   
   const articleSchema = {
     '@context': 'https://schema.org',
@@ -73,7 +75,7 @@ export default function ArticleSchema({
       name: `Blog ${organization.name}`,
       url: `${organization.url}articles`
     },
-    inLanguage: 'fr-FR',
+    inLanguage: inLang,
     about: {
       '@type': 'Thing',
       name: 'Cryptomonnaies',
@@ -119,8 +121,8 @@ export default function ArticleSchema({
       {
         '@type': 'ListItem',
         position: 2,
-        name: 'Articles',
-        item: 'https://alyah-knowledge.com/articles'
+        name: pathLang === 'en' ? 'Articles' : 'Articles',
+        item: `https://alyah-knowledge.com/${pathLang || 'fr'}/articles/`
       },
       {
         '@type': 'ListItem',
