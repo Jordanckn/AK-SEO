@@ -48,8 +48,41 @@ npm run test:coverage
 - `test` - Lancer les tests en mode watch
 - `test:ui` - Tests avec interface graphique
 - `test:coverage` - Tests avec rapport de couverture
-- `generate-sitemap` - Générer le sitemap principal
-- `generate-dictionary-sitemap` - Générer le sitemap du dictionnaire
+- `generate-sitemap` - Générer le sitemap principal (legacy)
+- `generate-dictionary-sitemap` - Générer le sitemap du dictionnaire (legacy)
+- `sitemap` - Générer les sitemaps FR/EN + index
+- `seo-lint` - Vérifier les règles SEO de base (sitemaps et robots)
+
+### Redirections 301/410 (matrice)
+
+Déclarez vos redirections et statuts 410 dans `config/redirects.json`, puis générez un fichier d’appoint:
+
+```bash
+npx tsx src/scripts/buildRedirects.ts
+```
+
+Cela produit `public/_redirects_generated` que vous pouvez fusionner dans `public/_redirects`. Format:
+
+```json
+{
+  "permanent": [{ "from": "/ancien-chemin", "to": "/fr/nouveau-chemin/" }],
+  "gone": [{ "from": "/contenu-supprime" }]
+}
+```
+
+### Sitemaps
+
+La commande suivante génère trois fichiers dans `public/`:
+
+```bash
+npm run sitemap
+```
+
+- `sitemap_fr.xml` et `sitemap_en.xml` contiennent uniquement des URLs indexables (200) normalisées avec préfixe langue et trailing slash.
+- `sitemap_index.xml` référence les deux sitemaps de langue.
+- Un rapport `public/sitemap-report.json` résume le volume par langue.
+
+Soumettez `https://alyah-knowledge.com/sitemap_index.xml` dans la Search Console. Le robots.txt pointe déjà vers l’index.
 
 ## 🏗️ Architecture
 
@@ -101,6 +134,19 @@ L'application est déployée sur **Netlify** avec :
 - Headers de sécurité configurés
 - Redirections SPA
 - Variables d'environnement sécurisées
+
+## ✅ CI SEO (GitHub Actions)
+
+Un workflow `.github/workflows/seo.yml` exécute :
+- `npm run sitemap` (si les secrets Supabase sont configurés)
+- `npm run seo-lint` (valide sitemaps/robots)
+
+Secrets requis (Settings → Secrets and variables → Actions) :
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+
+Déclencheurs : push/PR sur `main|master`, manuel, hebdomadaire (cron).
+Le rapport `public/sitemap-report.json` est uploadé en artefact.
 
 ## 📊 Fonctionnalités
 
