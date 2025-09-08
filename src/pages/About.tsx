@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import LangLink from '../components/LangLink';
 import { Shield, Users, TrendingUp, Lightbulb } from 'lucide-react';
 import SEOHead from '../components/SEOHead';
 import { useTranslation, Trans } from 'react-i18next';
@@ -18,8 +19,8 @@ export default function About() {
             <Trans i18nKey="about.description">
               Nous révolutionnons l'investissement en cryptomonnaies en rendant accessible à tous
               une expertise pointue et des outils d'analyse sophistiqués. Découvrez nos{' '}
-              <Link to="/solutions" className="text-blue-600 hover:text-blue-800">solutions d'investissement</Link>{' '}
-              et notre <Link to="/knowledge" className="text-blue-600 hover:text-blue-800">centre de formation</Link>.
+              <LangLink to="/solutions" className="text-blue-600 hover:text-blue-800">solutions d'investissement</LangLink>{' '}
+              et notre <LangLink to="/comprendre-les-cryptomonnaies" className="text-blue-600 hover:text-blue-800">centre de formation</LangLink>.
             </Trans>
           </p>
         </div>
@@ -38,14 +39,14 @@ export default function About() {
             <p className="text-gray-600 leading-relaxed">
               <Trans i18nKey="about.mission.description">
                 Démocratiser l'accès aux investissements en cryptomonnaies en fournissant des{' '}
-                <Link to="/market" className="text-blue-600 hover:text-blue-800">outils professionnels</Link>{' '}
-                et une <Link to="/knowledge/crypto" className="text-blue-600 hover:text-blue-800">éducation de qualité</Link>,
+                <LangLink to="/marche-cryptomonnaies-temps-reel" className="text-blue-600 hover:text-blue-800">outils professionnels</LangLink>{' '}
+                et une <LangLink to="/formation/comprendre-la-crypto" className="text-blue-600 hover:text-blue-800">éducation de qualité</LangLink>,
                 permettant à chacun de prendre des décisions éclairées et de réussir dans l'univers crypto.
               </Trans>
             </p>
           </div>
 
-          <Link to="/team" className="group bg-white p-8 rounded-2xl shadow-sm border border-gray-100 
+          <LangLink to="/team" className="group bg-white p-8 rounded-2xl shadow-sm border border-gray-100 
             transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
             <div className="flex items-center mb-6">
               <div className="p-3 bg-purple-100 rounded-xl mr-4 
@@ -63,7 +64,7 @@ export default function About() {
 
         <div className="bg-gradient-to-br from-gray-50 to-white rounded-2xl p-8 mb-20">
           <h2 className="text-3xl font-bold text-gray-900 mb-12 text-center">
-            <Link to="/values" className="hover:text-blue-600 transition-colors">{t('about.values.title')}</Link>
+            <LangLink to="/values" className="hover:text-blue-600 transition-colors">{t('about.values.title')}</LangLink>
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="group bg-white p-6 rounded-xl shadow-sm border border-gray-100 
@@ -79,8 +80,8 @@ export default function About() {
                   <p className="text-gray-600">
                     <Trans i18nKey="about.values.excellence.description">
                       Nous visons l'excellence dans chaque aspect de notre service, de{' '}
-                      <Link to="/market" className="text-blue-600 hover:text-blue-800">l'analyse technique</Link>{' '}
-                      à <Link to="/support" className="text-blue-600 hover:text-blue-800">l'accompagnement client</Link>.
+                      <LangLink to="/marche-cryptomonnaies-temps-reel" className="text-blue-600 hover:text-blue-800">l'analyse technique</LangLink>{' '}
+                      à <LangLink to="/support" className="text-blue-600 hover:text-blue-800">l'accompagnement client</LangLink>.
                     </Trans>
                   </p>
                 </div>
@@ -110,7 +111,7 @@ export default function About() {
         </div>
 
         <div className="text-center mb-20">
-          <Link
+          <LangLink
             to="/appointment"
             className="inline-flex items-center px-8 py-4 text-lg font-medium text-white 
               bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl hover:from-blue-700 
@@ -118,7 +119,7 @@ export default function About() {
               shadow-lg hover:shadow-xl"
           >
             {t('about.appointment')}
-          </Link>
+          </LangLink>
         </div>
         </div>
       </div>
