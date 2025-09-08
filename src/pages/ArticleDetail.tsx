@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
+import LangLink from '../components/LangLink';
 import { Heart, Calendar, ArrowLeft, Clock, Share2, Bookmark, Eye, ArrowRight } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
+import { retryWithTimeout } from '../lib/retry';
 import type { Article } from '../types/article';
 import SEOHead from '../components/SEOHead';
 import ArticleSchema from '../components/ArticleSchema';
@@ -47,31 +49,34 @@ export default function ArticleDetail() {
     try {
       setLoading(true);
       
-      const { data: article, error: articleError } = await supabase
+      const getArticle = () => supabase
         .from('articles')
         .select('*')
         .eq('slug', slug)
         .single();
+      const { data: article, error: articleError } = await retryWithTimeout(getArticle, { retries: 2, baseDelayMs: 500, timeoutMs: 8000 });
 
       if (articleError) throw articleError;
 
       if (article) {
         // Fetch related articles (3 most recent articles excluding current one)
-        const { data: relatedData, error: relatedError } = await supabase
+        const getRelated = () => supabase
           .from('articles')
           .select('*')
           .neq('id', article.id)
           .order('created_at', { ascending: false })
           .limit(3);
+        const { data: relatedData, error: relatedError } = await retryWithTimeout(getRelated, { retries: 2, baseDelayMs: 500, timeoutMs: 7000 });
 
         if (!relatedError && relatedData) {
           setRelatedArticles(relatedData);
         }
 
-        const { count, error: likesError } = await supabase
+        const getLikes = () => supabase
           .from('article_likes')
           .select('*', { count: 'exact', head: true })
           .eq('article_id', article.id);
+        const { count, error: likesError } = await retryWithTimeout(getLikes, { retries: 1, baseDelayMs: 400, timeoutMs: 5000 });
 
         if (likesError) throw likesError;
 
@@ -248,6 +253,8 @@ export default function ArticleDetail() {
   
   const readingTime = calculateReadingTime(articleContent);
   const canonicalUrl = `https://alyah-knowledge.com/${currentLang}/articles/${article.slug}`;
+  const contentWordCount = articleContent ? articleContent.trim().split(/\s+/).length : 0;
+  const isThinContent = contentWordCount < 250;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -370,6 +377,49 @@ export default function ArticleDetail() {
               prose-h3:text-lg sm:prose-h3:text-xl prose-h3:mt-6 sm:prose-h3:mt-8 prose-h3:mb-3 sm:prose-h3:mb-4">
               {renderContent(articleContent)}
             </div>
+
+            {isThinContent && (
+              <div className="mt-10 space-y-8">
+                <div className="bg-blue-50 border border-blue-100 rounded-xl p-5">
+                  <h2 className="text-xl font-semibold text-gray-900 mb-2">
+                    {currentLang === 'en' ? 'Continue with these resources' : 'Poursuivez avec ces ressources'}
+                  </h2>
+                  <ul className="list-disc pl-5 space-y-1 text-blue-700">
+                    <li><LangLink to="/comprendre-les-cryptomonnaies">{currentLang === 'en' ? 'Training hub' : 'Hub formation'}</LangLink></li>
+                    <li><LangLink to="/dictionnaire-crypto">{currentLang === 'en' ? 'Crypto dictionary' : 'Dictionnaire crypto'}</LangLink></li>
+                    <li><LangLink to="/articles">{currentLang === 'en' ? 'All articles' : 'Tous les articles'}</LangLink></li>
+                  </ul>
+                </div>
+
+                <div className="bg-white border border-gray-100 rounded-xl p-5">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-3">
+                    {currentLang === 'en' ? 'Quick questions' : 'Questions rapides'}
+                  </h3>
+                  <div className="space-y-3 text-gray-700">
+                    <details className="group">
+                      <summary className="cursor-pointer font-medium text-gray-900 group-open:text-blue-700">
+                        {currentLang === 'en' ? 'Where to start learning?' : 'Par où commencer ?'}
+                      </summary>
+                      <p className="mt-2">
+                        <LangLink to="/formation/comprendre-la-crypto" className="text-blue-600 hover:text-blue-800">
+                          {currentLang === 'en' ? 'Start the training path' : 'Commencer le parcours de formation'}
+                        </LangLink>
+                      </p>
+                    </details>
+                    <details className="group">
+                      <summary className="cursor-pointer font-medium text-gray-900 group-open:text-blue-700">
+                        {currentLang === 'en' ? 'What are key concepts?' : 'Quels sont les concepts clés ?'}
+                      </summary>
+                      <p className="mt-2">
+                        <LangLink to="/dictionnaire-crypto" className="text-blue-600 hover:text-blue-800">
+                          {currentLang === 'en' ? 'Consult the crypto dictionary' : 'Consulter le dictionnaire crypto'}
+                        </LangLink>
+                      </p>
+                    </details>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </article>
 
