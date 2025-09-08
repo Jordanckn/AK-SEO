@@ -25,6 +25,16 @@ export default function LanguageRouter({ children }: LanguageRouterProps) {
       i18n.changeLanguage(currentLang);
       localStorage.setItem('language', currentLang);
     }
+
+    // Trailing slash normalization for SEO: ensure "/:lang/.../" (except pure "/:lang")
+    const pathname = location.pathname;
+    const isLangRoot = /^\/(fr|en)$/.test(pathname);
+    const isAsset = /\.[a-zA-Z0-9]{2,5}(\?.*)?$/.test(pathname);
+    const hasTrailingSlash = pathname.endsWith('/');
+    if (!isLangRoot && !isAsset && !hasTrailingSlash) {
+      navigate(pathname + '/' + (location.search || '') + (location.hash || ''), { replace: true });
+      return;
+    }
   }, [lang, i18n, navigate, location.pathname]);
 
   return <>{children}</>;
