@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import LangLink from '../components/LangLink';
 import { Search, Filter, BookOpen, ArrowRight, Tag } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
+import { retryWithTimeout } from '../lib/retry';
 import SEOHead from '../components/SEOHead';
 import type { DictionaryTerm, DictionaryCategory } from '../types/dictionary';
 import { Helmet } from 'react-helmet-async';
@@ -35,10 +37,11 @@ export default function Dictionary() {
       setLoading(true);
       setError(null);
 
-      const { data, error } = await supabase
+      const exec = () => supabase
         .from('dictionary_terms')
         .select('*')
         .order('term');
+      const { data, error } = await retryWithTimeout(exec, { retries: 2, baseDelayMs: 500, timeoutMs: 8000 });
 
       if (error) throw error;
 
@@ -115,9 +118,11 @@ export default function Dictionary() {
     ? [...new Set(terms.map(term => term.term.charAt(0).toUpperCase()))]
     : [];
 
+  const isPoorList = terms.length < 5;
+
   return (
     <>
-      <SEOHead />
+      <SEOHead noIndex={isPoorList} />
 
       <Helmet>
         {/* Données structurées pour le dictionnaire complet */}
@@ -183,6 +188,30 @@ export default function Dictionary() {
               </div>
             </div>
           </div>
+
+          {isPoorList && (
+            <div className="bg-yellow-50 border border-yellow-100 text-yellow-800 rounded-xl p-5 mb-8">
+              <h2 className="text-lg font-semibold mb-2">
+                {currentLang === 'en' ? 'We are enriching the dictionary' : 'Nous enrichissons le dictionnaire'}
+              </h2>
+              <p className="mb-4">
+                {currentLang === 'en'
+                  ? 'Meanwhile, discover these helpful hubs:'
+                  : 'En attendant, découvrez ces hubs utiles :'}
+              </p>
+              <ul className="list-disc pl-5 space-y-1">
+                <li>
+                  <LangLink className="text-blue-600 hover:text-blue-800" to="/comprendre-les-cryptomonnaies">{currentLang === 'en' ? 'Training hub' : 'Hub formation'}</LangLink>
+                </li>
+                <li>
+                  <LangLink className="text-blue-600 hover:text-blue-800" to="/articles">{currentLang === 'en' ? 'Latest articles' : 'Derniers articles'}</LangLink>
+                </li>
+                <li>
+                  <LangLink className="text-blue-600 hover:text-blue-800" to="/marche-cryptomonnaies-temps-reel">{currentLang === 'en' ? 'Real-time market' : 'Marché en temps réel'}</LangLink>
+                </li>
+              </ul>
+            </div>
+          )}
 
           {/* Alphabet Filter */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-8 overflow-x-auto">
