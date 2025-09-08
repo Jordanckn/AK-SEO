@@ -20,7 +20,7 @@ export default function NotFound() {
       <SEOHead 
         title={`${t('errors.pageNotFoundTitle')} - Alyah Knowledge`}
         description={t('errors.pageNotFoundMessage')}
-        noindex={true}
+        noIndex={true}
         path="/404"
       />
       <div className="min-h-screen pt-28 px-4 sm:px-6 lg:px-8">
