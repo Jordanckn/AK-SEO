@@ -12,7 +12,9 @@
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",
     "generate-sitemap": "tsx src/scripts/generateSitemap.ts",
-    "generate-dictionary-sitemap": "tsx src/scripts/generateDictionarySitemap.ts"
+    "generate-dictionary-sitemap": "tsx src/scripts/generateDictionarySitemap.ts",
+    "sitemap": "tsx src/scripts/generateLangSitemaps.ts",
+    "seo-lint": "node scripts/seo-lint.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.1.0",
