@@ -62,7 +62,11 @@ export function highlightDictionaryTerms(text: string, terms: DictionaryTerm[]):
     const regex = new RegExp(`\\b${term.term}\\b`, 'gi');
     
     // Replace with a link to the dictionary term
-    processedText = processedText.replace(regex, `<a href="/dictionary/${term.slug}" class="text-blue-600 hover:text-blue-800 hover:underline">${term.term}</a>`);
+    const lang = (typeof window !== 'undefined' && window.location.pathname.match(/^\/(fr|en)/)?.[1]) || 'fr';
+    processedText = processedText.replace(
+      regex,
+      `<a href="/${lang}/dictionnaire-crypto/${term.slug}/" class="text-blue-600 hover:text-blue-800 hover:underline">${term.term}</a>`
+    );
   }
   
   return processedText;
