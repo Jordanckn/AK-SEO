@@ -1,3 +1,27 @@
+# Canonical domain and HTTPS (force apex + https)
+# Note: Netlify generally enforces HTTPS; we add explicit rules for safety
+http://www.alyah-knowledge.com/* https://alyah-knowledge.com/:splat 301!
+http://alyah-knowledge.com/* https://alyah-knowledge.com/:splat 301!
+https://www.alyah-knowledge.com/* https://alyah-knowledge.com/:splat 301!
+
+# Root to x-default (current x-default = /fr)
+/ https://alyah-knowledge.com/fr 301
+
+# Remove index.html from URLs
+/index.html / 301
+/:lang/index.html /:lang 301
+/*/index.html /:splat 301
+
+# Fix duplicate language segments (/fr/fr → /fr, /en/en → /en)
+/fr/fr /fr 301
+/en/en /en 301
+/fr/fr/* /fr/:splat 301
+/en/en/* /en/:splat 301
+
+# Add trailing slash to language roots
+/fr /fr/ 301
+/en /en/ 301
+
 # Multilingual redirections - Legacy URLs to language-prefixed versions
 /market /fr/marche-cryptomonnaies-temps-reel 301
 /knowledge /fr/comprendre-les-cryptomonnaies 301
@@ -14,7 +38,6 @@
 /politique-entreprise /fr/politique-entreprise 301
 
 # Legacy URL redirects (redirections spécifiques d'abord)
-)
 /knowledge/crypto /fr/formation/comprendre-la-crypto 301
 /knowledge/crypto/module-1 /fr/formation/comprendre-la-crypto/fondamentaux-blockchain 301
 /knowledge/crypto/module-2 /fr/formation/comprendre-la-crypto/principes-decentralisation 301
@@ -62,8 +85,23 @@
 /formation/comprendre-la-crypto /fr/formation/comprendre-la-crypto 301
 
 /company-policy /fr/politique-entreprise 301
+# Legacy EN legal aliases
+/privacy-policy /fr/politique-de-confidentialite 301
+/terms-of-service /fr/conditions-utilisation 301
+ 
 /dictionary /fr/dictionnaire-crypto 301
 /dictionary/* /fr/dictionnaire-crypto/:splat 301
+
+# Market short-paths per language
+/fr/market /fr/marche-cryptomonnaies-temps-reel 301
+/en/market /en/marche-cryptomonnaies-temps-reel 301
+
+# Legacy formation shortcuts
+/formation-crypto /fr/formation/comprendre-la-crypto 301
+/formation /fr/formation/comprendre-la-crypto 301
+
+# Solutions formation pricing
+/solutions/formation-cryptomonnaie /fr/solutions/formation-cryptomonnaie/tarification 301
 
 # Fix article and dictionary sub-routes
 /articles/* /fr/articles/:splat 301
@@ -73,4 +111,7 @@
 # Netlify sert automatiquement les assets statiques existants, pas besoin de règles explicites
 
 # Fallback SPA pour toutes les autres routes (sauf les assets existants)
+/#404 page
+/404 /404.html 404
+/:lang/404 /404.html 404
 /* /index.html 200
