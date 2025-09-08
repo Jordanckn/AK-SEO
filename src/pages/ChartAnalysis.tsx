@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import LangLink from '../components/LangLink';
 import { ArrowLeft, LineChart, TrendingUp, TrendingDown, Clock } from 'lucide-react';
 import ModuleQuiz from '../components/ModuleQuiz';
 import CourseSchema from '../components/CourseSchema';
@@ -31,14 +32,14 @@ export default function ChartAnalysis() {
       />
       
       {/* Navigation */}
-      <Link
-        to="/knowledge/crypto"
+      <LangLink
+        to="/formation/comprendre-la-crypto"
         className="inline-flex items-center text-gray-600 hover:text-blue-600 
           transition-colors duration-200 mb-8"
       >
         <ArrowLeft className="h-5 w-5 mr-2" />
         Retour aux modules
-      </Link>
+      </LangLink>
 
       {/* Header */}
       <div className="text-center mb-16">
