@@ -1,0 +1,9 @@
+{
+  "permanent": [
+    { "from": "/old-example", "to": "/fr/" }
+  ],
+  "gone": [
+    { "from": "/obsolete-example" }
+  ]
+}
+
