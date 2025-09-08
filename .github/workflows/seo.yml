@@ -1,0 +1,55 @@
+name: SEO Checks
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 4 * * 1' # Weekly on Monday 04:00 UTC
+
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      checks: write
+      pull-requests: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Generate sitemaps (if secrets provided)
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          set -e
+          if [ -n "$VITE_SUPABASE_URL" ] && [ -n "$VITE_SUPABASE_ANON_KEY" ]; then
+            npm run sitemap
+          else
+            echo "No Supabase secrets set; skipping sitemap generation."
+          fi
+
+      - name: SEO lint
+        run: npm run seo-lint
+
+      - name: Upload sitemap report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sitemap-report
+          path: public/sitemap-report.json
+
