@@ -161,6 +161,16 @@ export default function DictionaryTermPage() {
     ...(term.category && { category: term.category })
   };
 
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: currentLang === 'en' ? 'Home' : 'Accueil', item: 'https://alyah-knowledge.com/' },
+      { '@type': 'ListItem', position: 2, name: currentLang === 'en' ? 'Dictionary' : 'Dictionnaire', item: `https://alyah-knowledge.com/${currentLang}/dictionnaire-crypto/` },
+      { '@type': 'ListItem', position: 3, name: termTitle, item: `https://alyah-knowledge.com/${currentLang}/dictionnaire-crypto/${term.slug}/` }
+    ]
+  };
+
   return (
     <>
       <SEOHead 
@@ -176,6 +186,9 @@ export default function DictionaryTermPage() {
         {/* Données structurées DefinedTerm pour améliorer l'indexation */}
         <script type="application/ld+json">
           {JSON.stringify(structuredData)}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify(breadcrumbSchema)}
         </script>
       </Helmet>
       
