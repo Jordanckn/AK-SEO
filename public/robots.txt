@@ -14,15 +14,17 @@ Allow: /
 User-agent: WhatsApp
 Allow: /
 
-# Prevent access to auth pages
+# Prevent access to auth and utility pages
 Disallow: /reset-password
+Disallow: /create-account
+Disallow: /search
+Disallow: /404
 
 # Explicitly allow dictionary pages
 Allow: /dictionnaire-crypto/
 
-# Sitemap location
-Sitemap: https://alyah-knowledge.com/sitemap.xml
-Sitemap: https://alyah-knowledge.com/sitemap-dictionnaire.xml
+# Sitemap location (index)
+Sitemap: https://alyah-knowledge.com/sitemap_index.xml
 
 # Crawl delay for better server performance
 Crawl-delay: 1
